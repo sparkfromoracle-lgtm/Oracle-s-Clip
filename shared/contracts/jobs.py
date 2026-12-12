@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Dict, List, Optional
-from shared.contracts.enums import JobStatus, QualityVerdict, ClipSpecStatus
+from shared.contracts.enums import JobStatus, QualityVerdict, ClipSpecStatus, RightsStatus
 
 
 @dataclass(frozen=True)
@@ -48,6 +48,15 @@ class RenderJob:
     created_at: Optional[str] = None
     completed_at: Optional[str] = None
     progress: float = 0.0
+    # Google Sheets export tracking — populated only after a successful export.
+    google_sheet_exported_at: Optional[str] = None
+    google_sheet_row_id: Optional[str] = None
+    # Rights / provenance tracking — unknown rights must never silently become publishable.
+    rights_status: str = RightsStatus.RIGHTS_UNKNOWN.value
+    rights_owner: Optional[str] = None
+    rights_source: Optional[str] = None
+    rights_license: Optional[str] = None
+    rights_notes: Optional[str] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
 
 
@@ -55,11 +64,11 @@ class RenderJob:
 class RenderedAsset:
     asset_id: str
     job_id: str
+    tenant_id: str
     storage_path: str
     duration_ms: int
-    width: int = 0
-    height: int = 0
-    tenant_id: Optional[str] = None
+    width: int
+    height: int
     bitrate: Optional[int] = None
     file_size_bytes: Optional[int] = None
     content_hash: Optional[str] = None
